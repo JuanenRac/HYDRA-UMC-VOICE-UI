@@ -64,7 +64,8 @@ def test_a_late_yes_or_a_yes_from_another_session_is_not_an_answer() -> None:
 def test_a_forged_or_broken_token_is_ignored() -> None:
     token = _question().to_payload()["suggestionToken"]
     body, _, signature = token.rpartition(".")
-    for bad in (body + ".0" + signature[1:], "x", "", body, "a.b", "?" * 2000):
+    flipped = ("1" if signature[0] == "0" else "0") + signature[1:]  # always a different signature
+    for bad in (body + "." + flipped, "x", "", body, "a.b", "?" * 2000):
         assert decode_suggestion(bad) is None
         reply = process_voice_turn(_turn("yes", bad), now=NOW + timedelta(seconds=5), voice_config=ON)
         assert reply.intent is None
