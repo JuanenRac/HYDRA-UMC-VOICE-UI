@@ -18,7 +18,8 @@ Every optional feature is OFF in the defaults except the audit log, which is ON 
       "queries": {"enabled": false, "docsQaUrl": "http://127.0.0.1:8110", "tokenFile": "", "timeoutSeconds": 3.0, "maxAnswerChars": 400},
       "audit":   {"enabled": true, "file": "/var/lib/hydra-umc/voice-ui-audit.jsonl", "maxBytes": 1048576, "maxFiles": 5, "storeSubjectPlain": false,
                 "transcriptHmac": true, "hmacKeyFile": "/var/lib/hydra-umc/voice-ui-audit-hmac.key", "chain": true},
-      "alerts":  {"enabled": false, "minSeverity": "warning", "repeatSeconds": 60, "criticalRepeatSeconds": 10, "maxChars": 200}
+      "alerts":  {"enabled": false, "minSeverity": "warning", "repeatSeconds": 60, "criticalRepeatSeconds": 10, "maxChars": 200},
+      "suggestions": {"enabled": false, "cutoff": 0.8, "ttl_s": 15, "vocabulary": {"status": ["status"]}}
     }
 
 `stateDir` is the folder of the audit log, its key and the speaker store when their own paths are not given. Default: /var/lib/hydra-umc on Linux; outside
@@ -35,6 +36,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlparse
+
+from .suggestion import SuggestionConfigError, SuggestionPolicy, parse_suggestion_policy
 
 CONFIG_ENV = "HYDRA_UMC_VOICE_UI_CONFIG"
 DEFAULT_CONFIG_FILE = "/etc/hydra-umc/voice-ui.json"
@@ -128,6 +131,8 @@ class VoiceConfig:
     queries: QueryConfig = field(default_factory=QueryConfig)
     audit: AuditConfig = field(default_factory=AuditConfig)
     alerts: AlertConfig = field(default_factory=AlertConfig)
+    # a near miss of a read-only command offered back as a question (off by default)
+    suggestions: SuggestionPolicy = field(default_factory=SuggestionPolicy)
     # the folder of the state files ("stateDir" of the file, or HYDRA_UMC_VOICE_UI_STATE_DIR, or the platform default)
     state_dir: str = field(default_factory=default_state_dir)
     # what was ignored when the file was read
@@ -187,7 +192,7 @@ def parse_voice_config(raw: object) -> VoiceConfig:
         return VoiceConfig(problems=("the file must be a JSON object; the defaults stay",))
     problems: list[str] = []
     for name in raw:
-        if name not in ("stateDir", "wake", "speaker", "queries", "audit", "alerts"):
+        if name not in ("stateDir", "wake", "speaker", "queries", "audit", "alerts", "suggestions"):
             problems.append(f"{name!r} is not a known section and was ignored")
 
     # the variable of the environment wins over the file; both win over the platform default
@@ -268,7 +273,15 @@ def parse_voice_config(raw: object) -> VoiceConfig:
         critical_repeat_seconds=_number(s, "criticalRepeatSeconds", d5.critical_repeat_seconds, 0.0, 86400.0, problems, "alerts"),
         max_chars=int(_number(s, "maxChars", d5.max_chars, 20, 1000, problems, "alerts", whole=True)),
     )
-    return VoiceConfig(wake=wake, speaker=speaker, queries=queries, audit=audit, alerts=alerts, state_dir=state_dir, problems=tuple(problems))
+    s = _section(raw, "suggestions", problems)
+    try:
+        suggestions = parse_suggestion_policy(s) if s else SuggestionPolicy()
+    except (SuggestionConfigError, TypeError) as exc:
+        problems.append(f"suggestions: {exc}; the defaults stay")
+        suggestions = SuggestionPolicy()
+    return VoiceConfig(
+        wake=wake, speaker=speaker, queries=queries, audit=audit, alerts=alerts, suggestions=suggestions, state_dir=state_dir, problems=tuple(problems)
+    )
 
 
 _cache: dict[str, tuple[tuple[int, int], VoiceConfig]] = {}

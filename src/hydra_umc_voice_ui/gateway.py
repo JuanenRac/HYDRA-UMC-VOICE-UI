@@ -58,6 +58,7 @@ from .intent import (
 from .queries import DocsQaClient
 from .risk import LEVEL_MOVEMENT, RiskTable, load_risk_table
 from .speaker import SpeakerStore
+from .suggestion import ACCEPTED, DECLINED, Suggestion, answer_suggestion, suggest
 from .voice_config import VoiceConfig, WakeConfig, load_voice_config
 
 MAX_TRANSCRIPT_LENGTH = 500
@@ -254,6 +255,34 @@ def _consume_confirmation(pending: "PendingConfirmation", now: datetime) -> str 
     return None
 
 
+def encode_suggestion(suggestion: Suggestion) -> str:
+    """The question that was asked as a signed token the client sends back with its answer: the gateway keeps no session, so the
+    question travels with the client (same key and format as a confirmation token) and carries its own session and expiry."""
+    payload = {
+        "session": suggestion.session_id,
+        "intent": suggestion.intent_name,
+        "phrase": suggestion.phrase,
+        "expiresAtUtc": suggestion.expires_at.astimezone(timezone.utc).isoformat(),
+    }
+    raw = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    return f"{base64.urlsafe_b64encode(raw).decode('ascii').rstrip('=')}.{_sign(raw)}"
+
+
+def decode_suggestion(token: object) -> Suggestion | None:
+    """The question inside a token, or None when it is malformed or was not signed by this gateway. Never raises."""
+    if not isinstance(token, str) or "." not in token or len(token) > 1024:
+        return None
+    body, _, signature = token.rpartition(".")
+    try:
+        raw = base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))
+        if not hmac.compare_digest(_sign(raw), signature):
+            return None
+        decoded = json.loads(raw)
+        return Suggestion(str(decoded["session"]), str(decoded["intent"]), str(decoded["phrase"]), datetime.fromisoformat(decoded["expiresAtUtc"]))
+    except (binascii.Error, ValueError, KeyError, TypeError):
+        return None
+
+
 class VoiceTurnValidationError(ValueError):
     """Raised when untrusted Watch input fails the public wire contract."""
 
@@ -362,6 +391,8 @@ class VoiceTurn:
     # the voice of the speaker as a vector of numbers made on the device (never audio); only compared with the enrolled operators when
     # speaker identification is on, and never repeated in a reply, a log or an audit record
     speaker_vector: list[float] | None = field(default=None, repr=False)
+    # the token of a question this gateway asked ("did you mean ...?") that this turn answers; only read when `suggestions.enabled`
+    suggestion_token: str | None = field(default=None, repr=False)
 
     @classmethod
     def from_payload(cls, payload: object) -> "VoiceTurn":
@@ -411,6 +442,9 @@ class VoiceTurn:
             activation = activation.get("mode")
         if activation is not None and activation not in ACTIVATION_MODES:
             raise VoiceTurnValidationError(f"activation must be one of {', '.join(ACTIVATION_MODES)}")
+        suggestion_token = payload.get("suggestionToken")
+        if suggestion_token is not None and (not isinstance(suggestion_token, str) or len(suggestion_token) > 1024):
+            raise VoiceTurnValidationError("suggestionToken must be text of at most 1024 characters")
         speaker_vector = payload.get("speakerVector")
         if speaker_vector is not None and (
             not isinstance(speaker_vector, list)
@@ -420,6 +454,7 @@ class VoiceTurn:
             raise VoiceTurnValidationError(f"speakerVector must be a list of at most {MAX_VOICE_VECTOR_LENGTH} numbers")
         return cls(
             activation=activation,
+            suggestion_token=suggestion_token,
             speaker_vector=None if speaker_vector is None else [float(v) for v in speaker_vector],
             request_id=request_id,
             transcript=transcript.strip(),
@@ -461,6 +496,8 @@ class AssistantReply:
     sources: tuple[str, ...] = ()
     # "verified" or "unknown" when the voice of the speaker was checked for this turn (speaker identification on); None otherwise
     speaker: str | None = None
+    # a question asked instead of an action ("did you mean status?"): the client sends its token back with the answer
+    suggestion: Suggestion | None = None
 
     @property
     def visual_state(self) -> str:
@@ -498,6 +535,9 @@ class AssistantReply:
             payload["speaker"] = {"checked": True, "verified": self.speaker == "verified"}
         if self.interpretation is not None:
             payload["interpretation"] = self.interpretation
+        if self.suggestion is not None:
+            payload["suggestionToken"] = encode_suggestion(self.suggestion)
+            payload["suggestionValiditySeconds"] = max(0, round((self.suggestion.expires_at - datetime.now(timezone.utc)).total_seconds()))
         if self.pending_confirmation is not None:
             payload["confirmationToken"] = self.pending_confirmation.encode()
             payload["confirmationValiditySeconds"] = CONFIRMATION_VALIDITY_SECONDS
@@ -607,6 +647,35 @@ def process_voice_turn(
                 intent=None,
                 interpretation=interpretation,
             )
+    session = turn.subject or "anonymous"
+    if config.suggestions.enabled and turn.suggestion_token:
+        asked = decode_suggestion(turn.suggestion_token)
+        if asked is not None:
+            outcome = answer_suggestion(asked, turn.transcript, session, now)
+            if outcome.outcome == ACCEPTED:
+                # a yes gives back the phrase that was offered; it goes through the same rules, risk and confirmation as if it had been said
+                return process_voice_turn(
+                    replace(turn, transcript=asked.phrase, suggestion_token=None),
+                    now=now,
+                    stop_requires_confirmation=stop_requires_confirmation,
+                    include_heard_text=include_heard_text,
+                    min_confidence=min_confidence,
+                    risk_table=risk_table,
+                    voice_config=config,
+                    speakers=speakers,
+                    query_client=query_client,
+                )
+            if outcome.outcome == DECLINED:
+                return AssistantReply(
+                    request_id=turn.request_id,
+                    **said("suggest_declined"),
+                    level="ATTENTION",
+                    speak=True,
+                    requires_confirmation=False,
+                    intent=None,
+                    interpretation=interpretation,
+                )
+            # expired, another session or not an answer: the turn is handled as an ordinary one
     if classification.negated:
         return AssistantReply(
             request_id=turn.request_id,
@@ -618,6 +687,18 @@ def process_voice_turn(
             interpretation=interpretation,
         )
     if classification.is_no_match:
+        asked_back = suggest(turn.transcript, session, now, config.suggestions, risk) if config.suggestions.enabled else None
+        if asked_back is not None:
+            return AssistantReply(
+                request_id=turn.request_id,
+                **said("suggest", phrase=asked_back.phrase),
+                level="ATTENTION",
+                speak=True,
+                requires_confirmation=False,
+                intent=None,
+                interpretation=interpretation,
+                suggestion=asked_back,
+            )
         return AssistantReply(
             request_id=turn.request_id,
             **said("no_match"),

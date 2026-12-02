@@ -36,5 +36,11 @@
     "repeatSeconds": 60,
     "criticalRepeatSeconds": 10,
     "maxChars": 200
+  },
+  "suggestions": {
+    "enabled": false,
+    "cutoff": 0.8,
+    "ttl_s": 15,
+    "vocabulary": {"status": ["status"]}
   }
 }

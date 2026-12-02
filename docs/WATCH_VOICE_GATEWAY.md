@@ -177,6 +177,16 @@ Enrolment needs the service token (a service with no token refuses it); with `HY
 
 "How is motor 3" (and the same in the other seven languages: "cómo está el motor 3", "wie ist der Knoten A7", "comment va le nœud A7", "come sta il motore 3", "como está o nó A7", "モーター3の状態", "节点A7的状态") is a read-only question with the intent `query_node` and the entity `node`: the name as it was said after the word for node, or `motor` and its number written together (`motor3`), in lowercase without spaces or dashes so that it can be compared with the name of a series. A sentence that does not name a node or a motor is not one, and the word "status" inside the question does not make it a request for the status of the robot. The service itself only answers that the server reads the state (`messageCode: "node_query"`); HYDRA-UMC-SERVER, which holds the verdicts of the anomaly detector, replaces the text with the state of that node (`node_state`). The level is `informative` like the other questions; a risk file can raise it to a confirmation but never lower it.
 
+### A near miss offered back as a question
+
+With `suggestions.enabled` on (off by default, section `suggestions` of the configuration file: `cutoff`, `ttl_s`, `vocabulary`), a
+transcript that no rule understood but that is one or two letters from a phrase of the vocabulary (`stauts` for `status`) is answered with
+`messageCode` `suggest` ("did you mean status?") and a `suggestionToken` with `suggestionValiditySeconds`. The client sends the answer as a new
+turn with the same `suggestionToken` and the same `subject`: a yes inside the time limit is handled as if the phrase had been said (its risk level
+and confirmation apply), a no answers `suggest_declined` and does nothing, and anything else (late, another subject, a forged token, not an answer)
+is an ordinary turn. Only a read-only action can be offered; a stop or a movement never is. The token is signed like a confirmation token and
+carries its own session and expiry, so the gateway keeps no session.
+
 ### Audit log
 
 The audit log is on by default (`audit.enabled`, switch it off with `"enabled": false`); every turn, every confirmation and every enrolling or forgetting of an operator's voice adds one line to `audit.file`: time, request id, kind of event, intent, outcome (a short code), how the confirmation went, whether the voice was verified, and the person. The person is a keyed hash (the key is a random file kept beside the log), or the name itself with `audit.storeSubjectPlain`. The transcript, the locale, audio, the voice vector and addresses are never written. A file grows to `audit.maxBytes`, then it is rotated to `.1`, `.2`... up to `audit.maxFiles` files and the oldest is dropped. The server collects the last records with `GET /v1/voice/audit?limit=N` (needs the service token). A record that cannot be written never stops a command (a stop above all); the service keeps working and says so in `GET /health` (`audit.writable`, `audit.writeErrors`) and in `GET /metrics` (`hydra_umc_voice_ui_audit_writable`, `hydra_umc_voice_ui_audit_write_errors_total`). The key of the person hash is created the first time as `<audit.file>.key`, outside the repository, readable only by its owner.
