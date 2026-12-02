@@ -238,7 +238,28 @@ MESSAGES: dict[str, dict[str, str]] = {
         "zh": "警告：节点 {node} 行为异常。",
         "pt": "Aviso: o nó {node} comporta-se de forma anómala.",
     },
+    "suggest": {
+        "en": "Did you mean \"{phrase}\"? Say yes or no.",
+        "es": "¿Querías decir \"{phrase}\"? Di sí o no.",
+        "de": "Meinten Sie \"{phrase}\"? Sagen Sie ja oder nein.",
+        "fr": "Vouliez-vous dire \"{phrase}\" ? Dites oui ou non.",
+        "it": "Intendevi \"{phrase}\"? Di' sì o no.",
+        "ja": "「{phrase}」ですか？ はい、または、いいえ、と答えてください。",
+        "zh": "您是想说“{phrase}”吗？请回答是或否。",
+        "pt": "Queria dizer \"{phrase}\"? Diga sim ou não.",
+    },
+    "suggest_declined": {
+        "en": "Understood, nothing was done.",
+        "es": "Entendido, no se ha hecho nada.",
+        "de": "Verstanden, es wurde nichts ausgeführt.",
+        "fr": "Compris, rien n'a été fait.",
+        "it": "Capito, non è stato fatto nulla.",
+        "ja": "了解しました。何も実行していません。",
+        "zh": "明白了，没有执行任何操作。",
+        "pt": "Compreendido, não foi feito nada.",
+    },
 }
+
 
 
 def language_of(locale: object) -> str:
