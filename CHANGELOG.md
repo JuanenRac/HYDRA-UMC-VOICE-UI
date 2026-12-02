@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [0.2.7]
 
 - **A near miss of a command can be offered back as a question with a short life (`suggestion.py`, off by default):** a transcript that no rule understood but that is one or two letters from a phrase of a closed vocabulary (`stauts` for `status`) becomes "did you mean status?", never an action. Only an action whose level in the risk table is `informative` can be offered (the default vocabulary is `status` alone; a stop or a movement never is), nothing is offered after a negation or between two equally close phrases, a question expires (`ttl_s`), and a yes counts only from the session that was asked. The caller keeps the question of its session; there is no global pending question. The intent that a yes gives still goes through the gateway like any other. The voice turn of the gateway uses it when `suggestions.enabled` is on (off by default): the question is answered with `messageCode` `suggest` and a signed `suggestionToken` (same key as a confirmation token, carrying its session and expiry, so the gateway keeps no session); the client sends the token back as `suggestionToken` with the yes or no, and a token that is forged, late or from another subject is ignored. A yes is handled as if the phrase had been said (its risk level and confirmation still apply); a no does nothing.
 - **Token and password files saved with a byte order mark are read:** a file written by an editor of Windows as "UTF-8 with BOM" kept the mark in front of the secret, so the credential was refused or could not be sent in a header. The mark is dropped now; a file in another encoding (UTF-16) is refused with a clear message.
