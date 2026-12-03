@@ -41,7 +41,7 @@ def clean_vector(raw: object) -> list[float]:
         if isinstance(item, bool) or not isinstance(item, (int, float)) or not math.isfinite(item):
             raise SpeakerError("the voice vector must hold finite numbers only")
         values.append(float(item))
-    norm = math.sqrt(sum(v * v for v in values))
+    norm = math.hypot(*values)  # squares of very large or very small numbers overflow or vanish; hypot does not
     if norm == 0.0:
         raise SpeakerError("the voice vector must not be all zero")
     return [v / norm for v in values]
