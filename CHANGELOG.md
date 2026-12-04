@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A number too large for a float is refused instead of failing with an overflow:** every check of a finite number now goes through one helper, and a test keeps `math.isfinite` from being called anywhere else in the package.
+
 - **A voice vector of very large or very small numbers is enrolled instead of being stored as zeros:** the length of the vector was found from the squares of its numbers, which overflow above about 1e154 (the vector became all zeros and could never match a voice) and vanish below about 1e-162 (a valid vector was refused as all zero). The length is now found without squaring. Tests cover the scale of the vector, the enrolled operators (alias, dimensions, limit, close voices, damaged store), the risk table that can only be raised, and the refusals of the confirmation proof, the key and token files and the question to the cognitive node.
 
 ## [0.2.7]

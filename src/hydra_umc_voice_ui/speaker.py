@@ -21,6 +21,7 @@ import os
 import re
 import threading
 from pathlib import Path
+from hydra_umc_voice_ui.finite import is_finite
 
 ALIAS_PATTERN = re.compile(r"^[A-Za-z0-9_.@:+-]{1,128}$")
 MIN_DIMENSIONS = 8
@@ -38,7 +39,7 @@ def clean_vector(raw: object) -> list[float]:
         raise SpeakerError(f"the voice vector must be a list of {MIN_DIMENSIONS} to {MAX_DIMENSIONS} numbers")
     values: list[float] = []
     for item in raw:
-        if isinstance(item, bool) or not isinstance(item, (int, float)) or not math.isfinite(item):
+        if isinstance(item, bool) or not isinstance(item, (int, float)) or not is_finite(item):
             raise SpeakerError("the voice vector must hold finite numbers only")
         values.append(float(item))
     norm = math.hypot(*values)  # squares of very large or very small numbers overflow or vanish; hypot does not
