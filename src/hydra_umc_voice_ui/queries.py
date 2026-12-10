@@ -25,6 +25,17 @@ from pathlib import Path
 
 from .voice_config import QueryConfig
 
+
+class _NoRedirects(urllib.request.HTTPRedirectHandler):
+    """A 3xx answer is an error, never a new request: urllib would copy the credential to whatever address the answer names."""
+
+    def redirect_request(self, *args: object, **kwargs: object) -> None:
+        return None
+
+
+_open_url = urllib.request.build_opener(_NoRedirects()).open
+
+
 _I = re.IGNORECASE
 _CODE = r"(?P<code>0x[0-9a-f]{1,4}\b|[a-z]?\d{1,5}\b|[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b)"
 
@@ -87,7 +98,7 @@ class DocsQaClient:
         if token:
             request.add_header("Authorization", f"Bearer {token}")
         try:
-            with urllib.request.urlopen(request, timeout=self.config.timeout_seconds) as response:  # noqa: S310 - the scheme is checked in the config
+            with _open_url(request, timeout=self.config.timeout_seconds) as response:  # noqa: S310 - the scheme is checked in the config
                 raw = response.read(self.MAX_RESPONSE_BYTES + 1)
             if len(raw) > self.MAX_RESPONSE_BYTES:
                 return QueryAnswer("unavailable")
