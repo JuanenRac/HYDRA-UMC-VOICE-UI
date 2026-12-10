@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A web page can no longer use this service through the browser of its own machine:** with no token configured, a page opened on the same computer could point its domain at 127.0.0.1 (DNS rebinding) and read from and post to the API. While the service listens on loopback with no token, a request whose `Host` or `Origin` header does not name this machine now gets `421`; `HYDRA_UMC_VOICE_UI_ALLOWED_HOSTS` lists other names to accept (comma separated). A service with a token is not affected.
+
 - **A number too large for a float is refused instead of failing with an overflow:** every check of a finite number now goes through one helper, and a test keeps `math.isfinite` from being called anywhere else in the package.
 
 - **A voice vector of very large or very small numbers is enrolled instead of being stored as zeros:** the length of the vector was found from the squares of its numbers, which overflow above about 1e154 (the vector became all zeros and could never match a voice) and vanish below about 1e-162 (a valid vector was refused as all zero). The length is now found without squaring. Tests cover the scale of the vector, the enrolled operators (alias, dimensions, limit, close voices, damaged store), the risk table that can only be raised, and the refusals of the confirmation proof, the key and token files and the question to the cognitive node.

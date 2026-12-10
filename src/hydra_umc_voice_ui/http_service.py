@@ -25,6 +25,7 @@ from .metrics import Metrics
 from .ratelimit import DEFAULT_REQUESTS_PER_MINUTE, UNAUTHENTICATED_REQUESTS_PER_MINUTE, ClientRateLimiter
 from .speaker import SpeakerError, SpeakerStore
 from .voice_config import load_voice_config
+from .host_guard import HostGuardMixin
 
 # room for a voice vector (up to 512 numbers) next to the text of a turn
 MAX_BODY_BYTES: Final = 16 * 1024
@@ -129,7 +130,7 @@ def _configured_rate(name: str = "HYDRA_UMC_VOICE_UI_RATE_PER_MINUTE", default: 
     return value
 
 
-class VoiceGatewayHandler(BaseHTTPRequestHandler):
+class VoiceGatewayHandler(HostGuardMixin, BaseHTTPRequestHandler):
     server: VoiceGatewayServer
 
     # Seconds a client may stay silent on its connection before the server
