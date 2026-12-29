@@ -22,7 +22,6 @@ from __future__ import annotations
 import re
 
 from .intent import (
-    _NEGATION,
     _RULES,
     INTENT_GO_HOME,
     INTENT_START_MISSION,
