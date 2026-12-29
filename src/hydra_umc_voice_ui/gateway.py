@@ -648,7 +648,8 @@ def process_voice_turn(
                 interpretation=interpretation,
             )
     session = turn.subject or "anonymous"
-    if config.suggestions.enabled and turn.suggestion_token:
+    # a stop is never read as the answer to a question of the gateway ("no, stop!" is not a "no")
+    if config.suggestions.enabled and turn.suggestion_token and not classification.stop_requested:
         asked = decode_suggestion(turn.suggestion_token)
         if asked is not None:
             outcome = answer_suggestion(asked, turn.transcript, session, now)

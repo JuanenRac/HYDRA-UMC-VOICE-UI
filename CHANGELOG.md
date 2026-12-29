@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The ordinary ways of asking for a stop are understood:** a bare "para" (also repeated or with "todo", "ya", "la misión"), "páralo", "quieto", "basta", "stoppe", "停", "止めろ", "freeze", and every phrase the replies suggest.
+- **An alarmed "no" no longer cancels a stop:** "No, stop!", "no no stop" or "can't you stop" stop; "do not stop", "no pares" and the like still do not. A stop is never read as the answer to a suggestion.
+
 ### Added
 
 - A screenshot of the command line in the README, in the eight languages, from a real run with made-up sample data.
