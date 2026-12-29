@@ -177,8 +177,12 @@ def classify_intent(text: str) -> IntentClassification:
         # "how is motor 3" asks about a node; the word "status" or "estado" in it is not a request for the status of the robot
         matches = [match for match in matches if match.name != INTENT_STATUS]
         matches.append(Intent(name=INTENT_QUERY_NODE, entities=node_question))
+    # read from the words as said, punctuation included: a bare "para" is a stop, and so is "no, stop!"
+    stop = stop_requested(_APOSTROPHES.sub("'", unicodedata.normalize("NFKC", text)))
+    if stop and not any(match.name == INTENT_STOP for match in matches):
+        matches.append(Intent(name=INTENT_STOP))
     return IntentClassification(
         matches=tuple(matches),
         negated=bool(matches) and (_NEGATION.search(plain) is not None or is_negated(plain)),
-        stop_requested=any(match.name == INTENT_STOP for match in matches) and stop_requested(plain),
+        stop_requested=stop,
     )
