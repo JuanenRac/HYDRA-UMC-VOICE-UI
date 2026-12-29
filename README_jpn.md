@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-> **安全性とセキュリティの現状:** このエコシステムは認証された安全システムではありません。ハードウェアの E-STOP 経路、ファームウェアが強制する制限やインターロック、検証済みの動作コマンドはまだありません。ファームウェアイメージは CRC-32 と Ed25519 署名で検査し、リリースビルドは公開済みの開発用鍵を拒否します(リレーの先の URTC のブートローダーは共有鍵を使わなくなりました。メイン基板が公開鍵の表に対して Ed25519 のレコードを検証し、拡張ボードはメイン基板がそのイメージ自体を確認した場合にだけイメージをインストールします)。TLS と相互 TLS は任意で、既定では無効です。独自基板はまだ実装も試験もされていません。ここに書かれた内容を人の安全のために頼る前に、[セキュリティベースライン](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/SECURITY_BASELINE.md)と[脅威モデル](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/THREAT_MODEL.md)をお読みください。
+> **安全性とセキュリティの現状:** このエコシステムは認証された安全システムではありません。ハードウェアの E-STOP 経路、ファームウェアが強制する制限やインターロックはまだありません。動作コマンドで実機が動いたのは 3D プリンターとピックアンドプレース機だけで(CNC やレーザーは未実施)、ここでの停止はいずれも安全機能ではありません。ファームウェアイメージは CRC-32 と Ed25519 署名で検査し、リリースビルドは公開済みの開発用鍵を拒否します(リレーの先の URTC のブートローダーは共有鍵を使わなくなりました。メイン基板が公開鍵の表に対して Ed25519 のレコードを検証し、拡張ボードはメイン基板がそのイメージ自体を確認した場合にだけイメージをインストールします)。TLS と相互 TLS は任意で、既定では無効です。独自基板はまだ実装も試験もされていません。ここに書かれた内容を人の安全のために頼る前に、[セキュリティベースライン](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/SECURITY_BASELINE.md)と[脅威モデル](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/THREAT_MODEL.md)をお読みください。
 
 ---
 
@@ -148,6 +148,16 @@ flowchart LR
 
 完全なリクエスト契約とデプロイ境界については [WATCH_VOICE_GATEWAY.md](docs/WATCH_VOICE_GATEWAY.md) を、インストール済みCLIから実際に取得した `analyze-audio`/`parse-intent`/`serve` の全実例については [CLI_REFERENCE.md](docs/CLI_REFERENCE.md) を参照してください。
 
+## 🖼️ スクリーンショット
+
+テストベンチで架空のサンプルデータを使って撮影したもので、実際の設備は接続されていません。
+
+<p align="center">
+  <img src="images/screenshots/parse-intent.png" alt="インテント解析" width="100%">
+</p>
+
+<p align="center"><em>`parse-intent` は文字起こしした文をインテントとそのデータに変換します。</em></p>
+
 ## 🚀 クイックスタート
 
 Python 3.10 以上が必要です。
@@ -227,7 +237,7 @@ HYDRA-UMC-VOICE-UI/
 │   └── ratelimit.py                 クライアントアドレスごとのスライディングウィンドウ式リクエスト制限 (1つのクライアントが確認リストを埋め尽くせないように)
 ├── tests/                           実際のテスト：WAV フィクスチャ、VAD、意図ルール、gateway、エンドツーエンド CLI
 ├── docs/                            ドキュメントとコマンドカタログ
-├── images/                          メディアと図表
+├── images/                          README のバナーとスクリーンショット
 ├── deploy/
 ├── systemd/                         サービスユニット
 ├── tools/                           プロジェクトのツールと CI の検査

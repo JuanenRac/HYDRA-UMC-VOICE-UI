@@ -1,0 +1,27 @@
+{
+  "screens": [
+    {
+      "file": "parse-intent.png",
+      "alt": {
+        "en": "Intent parsing",
+        "es": "Análisis de intención",
+        "fr": "Analyse d'intention",
+        "it": "Analisi dell'intento",
+        "de": "Absichtserkennung",
+        "zh": "意图解析",
+        "ja": "インテント解析",
+        "pt": "Análise de intenção"
+      },
+      "caption": {
+        "en": "`parse-intent` turns transcribed sentences into an intent and its data.",
+        "es": "`parse-intent` convierte frases transcritas en una intención y sus datos.",
+        "fr": "`parse-intent` transforme des phrases transcrites en une intention et ses données.",
+        "it": "`parse-intent` trasforma frasi trascritte in un intento e i suoi dati.",
+        "de": "`parse-intent` macht aus transkribierten Sätzen eine Absicht mit ihren Daten.",
+        "zh": "`parse-intent` 将转写的句子转换为意图及其数据。",
+        "ja": "`parse-intent` は文字起こしした文をインテントとそのデータに変換します。",
+        "pt": "`parse-intent` transforma frases transcritas numa intenção e nos seus dados."
+      }
+    }
+  ]
+}

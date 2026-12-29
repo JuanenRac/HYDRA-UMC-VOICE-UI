@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-> **Estado de segurança (safety e security):** este ecossistema não é um sistema de segurança certificado. Ainda não existe um caminho de E-STOP por hardware, nem limites ou interlocks impostos pelo firmware, nem um comando de movimento verificado; as imagens de firmware são verificadas com CRC-32 e uma assinatura Ed25519, e uma compilação de versão recusa as chaves de desenvolvimento publicadas (os bootloaders do URTC atrás do relé já não usam uma chave partilhada: a placa principal verifica um registo Ed25519 contra uma tabela de chaves públicas, e uma placa de expansão só instala uma imagem quando a placa principal lhe confirmou essa imagem exata); TLS e TLS mútuo são opcionais e estão desativados por defeito; nenhuma placa própria foi ainda montada ou testada. Leia a [base de segurança](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/SECURITY_BASELINE.md) e o [modelo de ameaças](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/THREAT_MODEL.md) antes de confiar em qualquer afirmação aqui para a segurança de uma pessoa.
+> **Estado de segurança (safety e security):** este ecossistema não é um sistema de segurança certificado. Ainda não existe um caminho de E-STOP por hardware, nem limites ou interlocks impostos pelo firmware; os comandos de movimento só moveram máquinas reais numa impressora 3D e numa máquina pick and place (não numa CNC nem num laser), e nenhuma paragem aqui é uma função de segurança; as imagens de firmware são verificadas com CRC-32 e uma assinatura Ed25519, e uma compilação de versão recusa as chaves de desenvolvimento publicadas (os bootloaders do URTC atrás do relé já não usam uma chave partilhada: a placa principal verifica um registo Ed25519 contra uma tabela de chaves públicas, e uma placa de expansão só instala uma imagem quando a placa principal lhe confirmou essa imagem exata); TLS e TLS mútuo são opcionais e estão desativados por defeito; nenhuma placa própria foi ainda montada ou testada. Leia a [base de segurança](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/SECURITY_BASELINE.md) e o [modelo de ameaças](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/THREAT_MODEL.md) antes de confiar em qualquer afirmação aqui para a segurança de uma pessoa.
 
 ---
 
@@ -145,6 +145,16 @@ Uma transcrição que corresponda genuinamente a mais de um comando conhecido é
 
 Consulte o [WATCH_VOICE_GATEWAY.md](docs/WATCH_VOICE_GATEWAY.md) para o contrato completo dos pedidos e a fronteira de implantação, e o [CLI_REFERENCE.md](docs/CLI_REFERENCE.md) para cada exemplo real de `analyze-audio`/`parse-intent`/`serve` capturado da CLI instalada.
 
+## 🖼️ Capturas de ecrã
+
+Capturadas numa bancada de testes com dados de exemplo inventados e sem qualquer instalação real por trás.
+
+<p align="center">
+  <img src="images/screenshots/parse-intent.png" alt="Análise de intenção" width="100%">
+</p>
+
+<p align="center"><em>`parse-intent` transforma frases transcritas numa intenção e nos seus dados.</em></p>
+
 ## 🚀 Início rápido
 
 Requer Python 3.10 ou superior.
@@ -222,7 +232,7 @@ HYDRA-UMC-VOICE-UI/
 │   └── ratelimit.py                 Um limite de pedidos por endereço de cliente em janela deslizante (para que um cliente não encha a lista de confirmações)
 ├── tests/                           Testes reais: fixtures WAV, VAD, regras de intenção, gateway, CLI de ponta a ponta
 ├── docs/                            Documentação e catálogo de comandos
-├── images/                          Multimédia e diagramas
+├── images/                          Banner e capturas do README
 ├── deploy/
 ├── systemd/                         unidade de serviço
 ├── tools/                           ferramentas do projeto e verificações da CI
