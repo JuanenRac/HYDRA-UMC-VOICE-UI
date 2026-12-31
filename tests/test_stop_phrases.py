@@ -11,12 +11,14 @@ from hydra_umc_voice_ui.intent import INTENT_GO_HOME, INTENT_STOP, classify_inte
 BARE = [
     "para", "¡Para!", "para para para", "para todo", "páralo", "para la misión", "paren", "quieto", "basta", "stoppe", "para tudo",
     "停", "止めろ", "とまれ", "freeze",
+    "por favor para", "oye para", "para por favor", "para los robots", "para inmediatamente", "parad", "pára", "parem",
+    "basta así", "停一下", "停一停", "detened",
 ]
 ALARM = [
     "No, stop!", "no no stop", "no stop", "no, para el robot", "no, detente", "non, arrête!", "no, ferma", "não, pare", "不行，停止",
     "I cannot see, stop", "can't you stop", "No, para",
 ]
-DENIED = ["do not stop", "don't stop", "never ever stop", "no pares", "não pare", "nicht stoppen", "ne t'arrête pas", "non ti fermare", "不要停止", "止めないで"]
+DENIED = ["do not stop", "don't stop", "never ever stop", "no pares", "não pare", "nicht stoppen", "ne t'arrête pas", "non ti fermare", "不要停止", "止めないで", "不要停一下", "no paréis"]
 SUGGESTED_HOME = ["volte à posição inicial", "torna alla posizione iniziale", "返回原位", "retournez à la position initiale", "fahre in die Ausgangsposition", "vuelve a casa"]
 
 
@@ -32,8 +34,9 @@ def test_a_denied_stop_is_not_requested(phrase: str) -> None:
     assert classify_intent(phrase).stop_requested is False, phrase
 
 
-def test_para_inside_a_sentence_is_not_a_stop() -> None:
-    assert classify_intent("para qué sirve esto").stop_requested is False
+@pytest.mark.parametrize("phrase", ["para qué sirve esto", "por favor para el lunes", "oye para mañana", "para los robots nuevos quiero un informe"])
+def test_para_inside_a_sentence_is_not_a_stop(phrase: str) -> None:
+    assert classify_intent(phrase).stop_requested is False, phrase
 
 
 @pytest.mark.parametrize("phrase", SUGGESTED_HOME)

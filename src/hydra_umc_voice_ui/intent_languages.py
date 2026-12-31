@@ -38,7 +38,7 @@ _ID = r"(?:\s+(?!(?:{skip})\b)(?P<mission_id>\w+))?"
 LANGUAGE_RULES: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
     "es": (
         (INTENT_START_MISSION, re.compile(r"\b(?:inicia|inicies|iniciar|empieza|empieces|empezar|comienza|comiences|comenzar|arranca|arrancar)\b(?:\s+\w+){0,3}?\s+misi[oó]n\b" + _ID.format(skip="ahora|para|la|una|por|de|con|y|otra|vez"), _I)),
-        (INTENT_STOP, re.compile(r"\b(?:detente|det[eé]n|detener|alto|frena|frenar|parar|par[aá]\s+(?:el\s+robot|ya|ahora))\b", _I)),
+        (INTENT_STOP, re.compile(r"\b(?:detente|det[eé]n|detened|deteneos|detengan|det[eé]nganse|detener|alto|frena|frenar|parar|par[aá]\s+(?:el\s+robot|ya|ahora))\b", _I)),
         (INTENT_STATUS, re.compile(r"\b(?:estado|situaci[oó]n)\b(?:\s+del\s+robot\s+(?P<robot_id>\d+))?", _I)),
         (INTENT_GO_HOME, re.compile(r"\b(?:vuelve|vuelvas|volver|regresa|regreses|regresar|ve|vayas|ir|vete)\s+(?:\w+\s+)?a\s+casa\b", _I)),
     ),
@@ -75,7 +75,7 @@ LANGUAGE_RULES: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
     ),
     "zh": (
         (INTENT_START_MISSION, re.compile(r"(?:开始|启动|执行).{0,4}?任务(?:\s*(?P<mission_id>[A-Za-z0-9]+))?")),
-        (INTENT_STOP, re.compile(r"(?:停止|停下|急停|立即停)")),
+        (INTENT_STOP, re.compile(r"(?:停止|停下|急停|立即停|停一下|停一停)")),
         (INTENT_STATUS, re.compile(r"(?:状态|情况)(?:.{0,4}?机器人\s*(?P<robot_id>\d+))?")),
         (INTENT_GO_HOME, re.compile(r"(?:回家|返回(?:基地|家)|回到(?:基地|家)|回基地|(?:返回|回到)原位)")),
     ),
@@ -124,12 +124,15 @@ _BETWEEN = frozenset(("to", "the", "ever", "even", "yet", "me", "te", "t'", "ti"
 _DENIERS = re.compile(r"^(?:not|never|dont|cannot|cant|wont|without|\w+n't|nicht|nie|niemals|kein|keine|ohne|ne|n'|pas|jamais|sans|mai|senza)$", _I)
 # "no" is also what one shouts before a stop: in Spanish and Portuguese it only denies the forms of a negative order
 _SOFT_DENIERS = re.compile(r"^(?:no|n[aã]o|nunca|jam[aá]s|sin|sem)$", _I)
-_NEGATIVE_ORDER = re.compile(r"^(?:pares|pare|parar|paren|pareis|detener|frenar|interrompe|interromper)\b", _I)
+_NEGATIVE_ORDER = re.compile(r"^(?:pares|pare|parar|parad|paren|parem|pareis|par[eé]is|detener|frenar|interrompe|interromper)\b", _I)
 _ITALIAN_STOP = re.compile(r"^(?:ferm|arrest)", _I)
 # words that are a stop only when they are all that is said: "para" inside a sentence is a preposition
-_BARE_WORD = r"(?:para|páralo|paralo|párate|parate|paren|quietos?|basta|freeze)"
+_BARE_WORD = r"(?:para|pára|parad|paraos|párense|parense|paren|parem|páralo|paralo|párate|parate|quietos?|basta|freeze)"
+# what is shouted or asked around that word without making it part of a sentence
+_BARE_CALL = r"(?:por\s+favor|oye|oiga|eh|ey|ei|olha)"
+_BARE_MORE = r"(?:todo|todos|tudo|ya|así|asi|ahora|mismo|inmediatamente|imediatamente|de\s+inmediato|la\s+misi[oó]n|(?:(?:el|los|os)\s+)?(?:robot|rob[oô])s?(?:\s+\d+)?)"
 _BARE_STOP = re.compile(
-    rf"(?:{_BARE_WORD}(?:\s+(?:{_BARE_WORD}|todo|todos|tudo|ya|ahora|mismo|la\s+misi[oó]n|(?:el\s+)?robot(?:\s+\d+)?))*|停|止めろ|とまれ)",
+    rf"(?:(?:{_BARE_CALL}\s+)*{_BARE_WORD}(?:\s+(?:{_BARE_WORD}|{_BARE_CALL}|{_BARE_MORE}))*|停|止めろ|とまれ)",
     _I,
 )
 
