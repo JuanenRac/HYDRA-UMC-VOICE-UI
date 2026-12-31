@@ -1,4 +1,4 @@
-# Nothing consumes the "safety-stop" priority of a reply: the words said to the person must not claim the robot was told to stop.
+# HYDRA-UMC-SERVER carries out the stop and replaces these words with the outcome. On their own they must never claim the robot stopped.
 from hydra_umc_voice_ui.messages import MESSAGES
 
 SENT = {"en": "and sent", "es": "y enviada", "de": "gesendet", "fr": "et envoyée", "it": "e inviata", "ja": "送信しました", "zh": "直接发送", "pt": "e enviado"}
