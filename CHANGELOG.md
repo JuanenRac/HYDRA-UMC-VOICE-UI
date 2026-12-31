@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- **The reply to a spoken stop says the stop is not confirmed:** HYDRA-UMC-SERVER now carries out a spoken stop and replaces the reply with the outcome, so the words of this service on its own only say the request was understood and, if the robot does not stop, to press Stop on the screen or the physical E-STOP, in the eight languages.
+
 ## [0.3.0] - Spoken stop understood
 
 ### Fixed
